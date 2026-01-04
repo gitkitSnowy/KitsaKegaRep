@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>✨ КИЦА КЕГА | Премиум игра</title>
+    
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <style>
+        :root {
+            --primary: #FF3366;
+            --secondary: #00D4FF;
+            --accent: #FFD700;
+            --success: #2ED573;
+            --purple: #9B59B6;
+            --dark: #0A1929;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0A1929 0%, #152642 100%);
+            color: white;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        #app {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        /* === ХЕДЕР === */
+        .header {
+            text-align: center;
+            padding: 40px 25px 30px;
+            background: linear-gradient(180deg, 
+                rgba(255, 51, 102, 0.2) 0%, 
+                rgba(0, 212, 255, 0.1) 100%);
+            border-bottom: 1px solid var(--glass-border);
+            position: relative;
+        }
+        
+        .avatar {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            border: 3px solid white;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        /* === СТАТИСТИКА === */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 20px;
+        }
+        
+        .stat-card {
+            background: var(--glass);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+        }
+        
+        /* === КНОПКИ === */
+        .buttons {
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 20px;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.2s;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
+        
+        .btn-likee {
+            background: linear-gradient(135deg, var(--primary), #CC2255);
+        }
+        
+        .btn-game {
+            background: linear-gradient(135deg, var(--success), #1dd1a1);
+        }
+        
+        .btn-shop {
+            background: linear-gradient(135deg, var(--purple), #8E44AD);
+        }
+        
+        /* === КНОПКА АДМИН ПАНЕЛИ === */
+        .btn-admin {
+            background: linear-gradient(135deg, #FF4757, #FF0000);
+            margin: 15px 20px;
+            display: none; /* По умолчанию скрыта */
+            animation: adminGlow 2s infinite;
+            border: 2px solid white;
+        }
+        
+        @keyframes adminGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 71, 87, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(255, 71, 87, 0.8); }
+        }
+        
+        /* === ИГРА === */
+        .game-container {
+            display: none;
+            padding: 20px;
+        }
+        
+        .game-area {
+            width: 100%;
+            height: 400px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0;
+            border: 2px solid var(--glass-border);
+        }
+        
+        .platform {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 30px;
+            background: linear-gradient(90deg, var(--secondary), #0088cc);
+            border-radius: 10px;
+            border: 3px solid white;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+            transition: left 0.1s linear;
+        }
+        
+        .gift {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            border: 2px solid white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* === ТАЙМЕР ОЖИДАНИЯ === */
+        .cooldown-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            border-radius: 20px;
+        }
+        
+        .cooldown-timer {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+        
+        /* === АДМИН-ПАНЕЛЬ === */
+        .admin-panel {
+            display: none;
+            background: rgba(0, 0, 0, 0.95);
+            border-radius: 25px;
+            padding: 25px;
+            margin: 20px;
+            border: 3px solid var(--primary);
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: calc(100% - 40px);
+            max-height: 80vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        
+        .admin-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .admin-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid var(--secondary);
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+        
+        .admin-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary), #CC2255);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 5px 0;
+            cursor: pointer;
+        }
+        
+        .admin-btn:active {
+            transform: scale(0.98);
+        }
+        
+        /* === ТАЧ-КОНТРОЛЫ === */
+        .touch-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .touch-btn {
+            height: 80px;
+            background: var(--glass);
+            border: 2px solid var(--glass-border);
+            border-radius: 20px;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .touch-btn:active {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- ХЕДЕР -->
+        <div class="header">
+            <div class="avatar">🔥</div>
+            <h1 style="font-size: 28px; color: var(--secondary);">КИЦА КЕГА</h1>
+            <p style="color: rgba(255,255,255,0.7); margin-top: 5px;">
+                Максимум: 1600 баллов | Ожидание: 1 минута
+            </p>
+        </div>
+        
+        <!-- СТАТИСТИКА -->
+        <div class="stats">
+            <div class="stat-card">
+                <div style="font-size: 32px; color: var(--secondary); font-weight: bold;" id="myCoins">0</div>
+                <div style="font-size: 14px; color: rgba(255,255,255,0.7);">Мои коины</div>
+            </div>
+            <div class="stat-card">
+                <div style="font-size: 32px; color: var(--accent); font-weight: bold;" id="totalPlayers">0</div>
+                <div style="font-size: 14px; color: rgba(255,255,255,0.7);">Всего игроков</div>
+            </div>
+        </div>
+        
+        <!-- КНОПКИ -->
+        <div class="buttons">
+            <button class="btn btn-likee" onclick="openLikee()">
+                ❤️ ПЕРЕЙТИ НА ЛАЙК-АККАУНТ
+            </button>
+            
+            <button class="btn btn-game" onclick="showGame()">
+                🎮 ИГРАТЬ В "ЛОВИ ПОДАРКИ"
+            </button>
+            
+            <button class="btn btn-shop" onclick="showShop()">
+                🛒 МАГАЗИН
+            </button>
+        </div>
+        
+        <!-- КНОПКА АДМИН ПАНЕЛИ (только для админа) -->
+        <button class="btn btn-admin" id="adminBtn" onclick="showAdminPanel()">
+            🔧 АДМИН ПАНЕЛЬ
+        </button>
+        
+        <!-- ИГРА -->
+        <div class="game-container" id="gameContainer">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: var(--secondary);">🎁 ЛОВИ ПОДАРКИ</h2>
+                <div style="font-size: 28px; color: var(--accent); font-weight: bold;" id="gameScore">0</div>
+            </div>
+            
+            <!-- ТАЙМЕР ОЖИДАНИЯ -->
+            <div class="cooldown-overlay" id="cooldownOverlay">
+                <div class="cooldown-timer" id="cooldownTimer">60</div>
+                <div style="color: rgba(255,255,255,0.7); text-align: center;">
+                    ⏳ Ожидание перед новой игрой<br>
+                    Максимум 1600 баллов достигнут!
+                </div>
+            </div>
+            
+            <div class="game-area" id="gameArea">
+                <div class="platform" id="platform"></div>
+            </div>
+            
+            <!-- ТАЧ-КОНТРОЛЫ -->
+            <div class="touch-controls">
+                <div class="touch-btn" id="moveLeftBtn">← ЛЕВО</div>
+                <div class="touch-btn" id="moveRightBtn">ПРАВО →</div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                <button class="btn" onclick="startGame()" style="background: linear-gradient(135deg, var(--success), #27AE60);">
+                    ▶️ НАЧАТЬ
+                </button>
+                <button class="btn" onclick="hideGame()" style="background: linear-gradient(135deg, #666, #444);">
+                    ← НАЗАД
+                </button>
+            </div>
+        </div>
+        
+        <!-- АДМИН-ПАНЕЛЬ -->
+        <div class="admin-panel" id="adminPanel">
+            <div style="text-align: center; margin-bottom: 25px;">
+                <h2 style="color: var(--primary); font-size: 24px;">🔧 АДМИН ПАНЕЛЬ</h2>
+                <p style="color: rgba(255,255,255,0.7);">ID: 8263863171 | Полный контроль</p>
+            </div>
+            
+            <!-- СТАТИСТИКА -->
+            <div class="admin-section">
+                <h3 style="color: var(--secondary); margin-bottom: 15px;">📊 СТАТИСТИКА</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    <div style="background: rgba(0,212,255,0.1); padding: 15px; border-radius: 10px;">
+                        <div style="font-size: 28px; color: var(--secondary); font-weight: bold;" id="adminTotalPlayers">0</div>
+                        <div style="font-size: 12px; color: rgba(255,255,255,0.7);">Всего игроков</div>
+                    </div>
+                    <div style="background: rgba(255,215,0,0.1); padding: 15px; border-radius: 10px;">
+                        <div style="font-size: 28px; color: var(--accent); font-weight: bold;" id="adminTotalCoins">0</div>
+                        <div style="font-size: 12px; color: rgba(255,255,255,0.7);">Всего коинов</div>
+                    </div>
+                </div>
+                <button class="admin-btn" onclick="updateAdminStats()" style="background: linear-gradient(135deg, var(--success), #27AE60);">
+                    🔄 ОБНОВИТЬ СТАТИСТИКУ
+                </button>
+            </div>
+            
+            <!-- УПРАВЛЕНИЕ ИГРОКАМИ -->
+            <div class="admin-section">
+                <h3 style="color: var(--secondary); margin-bottom: 15px;">👥 УПРАВЛЕНИЕ ИГРОКАМИ</h3>
+                <input type="number" class="admin-input" id="playerId" placeholder="ID игрока">
+                <input type="number" class="admin-input" id="coinsAmount" placeholder="Количество коинов">
+                
+                <button class="admin-btn" onclick="adminAddCoins()">
+                    ➕ ДОБАВИТЬ КОИНЫ
+                </button>
+                <button class="admin-btn" onclick="adminRemoveCoins()" style="background: linear-gradient(135deg, #3498DB, #2980B9);">
+                    ➖ УБРАТЬ КОИНЫ
+                </button>
+                <button class="admin-btn" onclick="adminSetCoins()" style="background: linear-gradient(135deg, var(--accent), #FFA500);">
+                    ⚡ УСТАНОВИТЬ КОИНЫ
+                </button>
+                <button class="admin-btn" onclick="adminFindPlayer()" style="background: linear-gradient(135deg, var(--purple), #8E44AD);">
+                    🔍 НАЙТИ ИГРОКА
+                </button>
+                <button class="admin-btn" onclick="adminDeletePlayer()" style="background: linear-gradient(135deg, #FF4757, #FF0000);">
+                    🗑️ УДАЛИТЬ ИГРОКА
+                </button>
+            </div>
+            
+            <!-- МАССОВЫЕ ОПЕРАЦИИ -->
+            <div class="admin-section">
+                <h3 style="color: var(--secondary); margin-bottom: 15px;">⚡ МАССОВЫЕ ОПЕРАЦИИ</h3>
+                <button class="admin-btn" onclick="adminGiveAllCoins()" style="background: linear-gradient(135deg, var(--accent), #FFA500);">
+                    🎁 ВЫДАТЬ ВСЕМ КОИНЫ
+                </button>
+                <button class="admin-btn" onclick="adminResetAllCoins()" style="background: linear-gradient(135deg, #3498DB, #2980B9);">
+                    🔄 СБРОСИТЬ ВСЕ КОИНЫ
+                </button>
+                <button class="admin-btn" onclick="adminGiveMaxCoins()" style="background: linear-gradient(135deg, var(--success), #27AE60);">
+                    💎 ВЫДАТЬ ВСЕМ МАКСИМУМ
+                </button>
+                <button class="admin-btn" onclick="adminClearInactive()" style="background: linear-gradient(135deg, #FF4757, #FF0000);">
+                    🗑️ УДАЛИТЬ НЕАКТИВНЫХ
+                </button>
+            </div>
+            
+            <!-- УПРАВЛЕНИЕ ИГРОЙ -->
+            <div class="admin-section">
+                <h3 style="color: var(--secondary); margin-bottom: 15px;">🎮 УПРАВЛЕНИЕ ИГРОЙ</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                    <button class="admin-btn" onclick="adminSetMaxScore()" style="background: linear-gradient(135deg, var(--success), #27AE60);">
+                        🏆 ИЗМЕНИТЬ МАКСИМУМ
+                    </button>
+                    <button class="admin-btn" onclick="adminSetCooldown()" style="background: linear-gradient(135deg, #3498DB, #2980B9);">
+                        ⏱️ ИЗМЕНИТЬ ОЖИДАНИЕ
+                    </button>
+                </div>
+                <button class="admin-btn" onclick="adminViewGameSettings()" style="background: linear-gradient(135deg, var(--purple), #8E44AD);">
+                    ⚙️ ПРОСМОТР НАСТРОЕК
+                </button>
+                <button class="admin-btn" onclick="adminResetGameSettings()" style="background: linear-gradient(135deg, #FF4757, #FF0000);">
+                    🔄 СБРОС НАСТРОЕК
+                </button>
+            </div>
+            
+            <!-- СПИСОК ИГРОКОВ -->
+            <div class="admin-section">
+                <h3 style="color: var(--secondary); margin-bottom: 15px;">📋 СПИСОК ИГРОКОВ</h3>
+                <div style="max-height: 200px; overflow-y: auto; background: rgba(0,0,0,0.3); border-radius: 10px; padding: 10px;">
+                    <div id="playersList"></div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px;">
+                    <button class="admin-btn" onclick="adminLoadPlayers()" style="background: linear-gradient(135deg, var(--success), #27AE60);">
+                        🔄 ЗАГРУЗИТЬ
+                    </button>
+                    <button class="admin-btn" onclick="adminSortPlayers()" style="background: linear-gradient(135deg, #3498DB, #2980B9);">
+                        📊 СОРТИРОВАТЬ
+                    </button>
+                </div>
+            </div>
+            
+            <!-- УПРАВЛЕНИЕ АДМИНАМИ -->
+            <div class="admin-section">
+                <h3 style="color: var(--secondary); margin-bottom: 15px;">👑 УПРАВЛЕНИЕ АДМИНАМИ</h3>
+                <input type="number" class="admin-input" id="newAdminId" placeholder="ID нового админа">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button class="admin-btn" onclick="adminAddAdmin()" style="background: linear-gradient(135deg, var(--success), #27AE60);">
+                        👑 ДОБАВИТЬ АДМИНА
+                    </button>
+                    <button class="admin-btn" onclick="adminRemoveAdmin()" style="background: linear-gradient(135deg, #FF4757, #FF0000);">
+                        🚫 УДАЛИТЬ АДМИНА
+                    </button>
+                </div>
+                <button class="admin-btn" onclick="adminListAdmins()" style="background: linear-gradient(135deg, var(--purple), #8E44AD); margin-top: 10px;">
+                    📋 СПИСОК АДМИНОВ
+                </button>
+            </div>
+            
+            <!-- БЭКАП И ЭКСПОРТ -->
+            <div class="admin-section">
+                <h3 style="color: var(--secondary); margin-bottom: 15px;">💾 БЭКАП И ЭКСПОРТ</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button class="admin-btn" onclick="adminExportData()" style="background: linear-gradient(135deg, var(--success), #27AE60);">
+                        📤 ЭКСПОРТ ДАННЫХ
+                    </button>
+                    <button class="admin-btn" onclick="adminImportData()" style="background: linear-gradient(135deg, #3498DB, #2980B9);">
+                        📥 ИМПОРТ ДАННЫХ
+                    </button>
+                </div>
+                <button class="admin-btn" onclick="adminCreateBackup()" style="background: linear-gradient(135deg, var(--purple), #8E44AD); margin-top: 10px;">
+                    💾 СОЗДАТЬ БЭКАП
+                </button>
+                <button class="admin-btn" onclick="adminRestoreBackup()" style="background: linear-gradient(135deg, var(--accent), #FFA500); margin-top: 10px;">
+                
